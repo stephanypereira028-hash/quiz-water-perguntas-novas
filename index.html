@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Água e Mudanças Climáticas</title>
+    <style>
+        /* ---------------------------------------------------- */
+        /* FUNDO PRINCIPAL DO QUIZ (APÓS INICIAR) */
+        /* ---------------------------------------------------- */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: url('imagem-fundo.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #004d40;
+        }
+
+        .app {
+            background: rgba(255, 255, 255, 0.92);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+
+        /* CAPA DO QUIZ */
+        #cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-image: url('imagem-capa.png');
+            background-size: cover;
+            background-position: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            background-blend-mode: darken;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 1);
+            z-index: 10;
+        }
+
+        #cover-page h1 {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+        }
+
+        #cover-page p {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            max-width: 80%;
+        }
+
+        #start-quiz-btn {
+            background: #00bcd4;
+            color: white;
+            font-weight: bold;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.5em;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        #start-quiz-btn:hover {
+            background: #00acc1;
+            transform: translateY(-3px);
+        }
+
+        #quiz-container {
+            display: none;
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        #question {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-left: 5px solid #00bcd4;
+            background-color: #f0f8ff;
+            text-align: left;
+        }
+
+        .btn {
+            background: #4dd0e1;
+            color: white;
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            text-align: left;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #00acc1;
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+        }
+
+        .correct {
+            background: #66bb6a !important;
+        }
+
+        .wrong {
+            background: #ef5350 !important;
+        }
+
+        #next-btn {
+            background: #00838f;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: none;
+        }
+
+        #next-btn:hover {
+            background: #006064;
+        }
+
+        #score-container {
+            text-align: right;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #004d40;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #e0f7fa;
+            border-left: 3px solid #00bcd4;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- CAPA -->
+<div id="cover-page">
+    <h1>💧 Quiz: Água e Mudanças Climáticas 🌎</h1>
+    <p>Se prepare para uma experiência de aprendizado e conhecimento.</p>
+    <button id="start-quiz-btn">Iniciar Quiz</button>
+</div>
+
+<!-- CONTAINER DO QUIZ -->
+<div class="app" id="quiz-container">
+
+    <div id="score-container">
+        <span id="score"></span>
+    </div>
+
+    <div class="question-box">
+        <div id="question">Carregando pergunta...</div>
+        <div id="answers"></div>
+    </div>
+
+    <button id="next-btn">Próxima</button>
+</div>
+
+<script>
+    const questions = [
+        { question: "1️⃣ Qual é a principal causa do aquecimento global?", answers: [{ text: "Queima de combustíveis fósseis", correct: true }, { text: "Uso de energia solar", correct: false }, { text: "Reciclagem", correct: false }, { text: "Plantio de árvores", correct: false }], explanation: "A queima de carvão, petróleo e gás libera gases do efeito estufa, como o CO₂." },
+        { question: "2️⃣ Qual é o principal gás do efeito estufa?", answers: [{ text: "Dióxido de carbono (CO₂)", correct: true }, { text: "Oxigênio (O₂)", correct: false }, { text: "Nitrogênio (N₂)", correct: false }, { text: "Ozônio (O₃)", correct: false }], explanation: "O CO₂ é o gás mais associado ao aquecimento global." },
+        { question: "3️⃣ O que é o efeito estufa?", answers: [{ text: "Um fenômeno natural que aquece a Terra", correct: true }, { text: "Um buraco na camada de ozônio", correct: false }, { text: "Um tipo de chuva ácida", correct: false }, { text: "Um ciclone tropical", correct: false }], explanation: "O efeito estufa é natural e necessário, mas o excesso de gases intensifica o aquecimento global." },
+        { question: "4️⃣ A escassez de água está relacionada a:", answers: [{ text: "Desmatamento e poluição", correct: true }, { text: "Uso de painéis solares", correct: false }, { text: "Reflorestamento", correct: false }, { text: "Plantio de hortas", correct: false }], explanation: "O desmatamento e a poluição dos rios reduzem a disponibilidade de água potável." },
+        { question: "5️⃣ Qual ação doméstica ajuda a economizar água?", answers: [{ text: "Fechar a torneira ao escovar os dentes", correct: true }, { text: "Lavar o carro com mangueira todos os dias", correct: false }, { text: "Tomar banhos longos", correct: false }, { text: "Lavar calçada com jato d’água", correct: false }], explanation: "Pequenas atitudes no dia a dia ajudam a preservar a água potável." },
+        { question: "6️⃣ Qual região do Brasil sofre mais com a seca?", answers: [{ text: "Nordeste", correct: true }, { text: "Sul", correct: false }, { text: "Sudeste", correct: false }, { text: "Norte", correct: false }], explanation: "O semiárido nordestino tem longos períodos de seca e pouca chuva." },
+        { question: "7️⃣ O que podemos fazer para reduzir as mudanças climáticas?", answers: [{ text: "Economizar energia e evitar desperdícios", correct: true }, { text: "Aumentar o uso de combustíveis fósseis", correct: false }, { text: "Desmatar para agricultura", correct: false }, { text: "Usar mais carros individuais", correct: false }], explanation: "Economizar energia e consumir de forma consciente ajuda a diminuir emissões." },
+        { question: "8️⃣ Qual fonte de energia é limpa e renovável?", answers: [{ text: "Energia solar", correct: true }, { text: "Carvão mineral", correct: false }, { text: "Petróleo", correct: false }, { text: "Gás natural", correct: false }], explanation: "A energia solar é inesgotável e não polui o meio ambiente." },
+        { question: "9️⃣ O que é a pegada hídrica?", answers: [{ text: "A quantidade de água usada para produzir bens e alimentos", correct: true }, { text: "As pegadas deixadas na areia", correct: false }, { text: "O volume de água de um rio", correct: false }, { text: "A chuva de uma região", correct: false }], explanation: "A pegada hídrica mede a água consumida direta e indiretamente nas nossas atividades." },
+        { question: "🔟 O que acontece se o aquecimento global continuar aumentando?", answers: [{ text: "Derretimento das calotas polares e aumento do nível do mar", correct: true }, { text: "Mais áreas verdes e florestas", correct: false }, { text: "Redução da temperatura global", correct: false }, { text: "Aumento das chuvas regulares", correct: false }], explanation: "O aumento das temperaturas derrete o gelo polar e eleva o nível dos oceanos." }
+    ];
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answers");
+    const nextButton = document.getElementById("next-btn");
+    const scoreText = document.getElementById("score");
+    const coverPage = document.getElementById("cover-page");
+    const startQuizBtn = document.getElementById("start-quiz-btn");
+    const quizContainer = document.getElementById("quiz-container");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    startQuizBtn.addEventListener("click", () => {
+        coverPage.style.display = "none";
+        quizContainer.style.display = "block";
+        startQuiz();
+    });
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        scoreText.innerText = "";
+        nextButton.innerText = "Próxima";
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        resetState();
+        const q = questions[currentQuestionIndex];
+        questionElement.innerText = q.question;
+
+        q.answers.forEach((ans) => {
+            const btn = document.createElement("button");
+            btn.innerText = ans.text;
+            btn.className = "btn";
+            btn.dataset.correct = ans.correct;
+            btn.onclick = () => selectAnswer(btn, q.explanation);
+            answerButtons.appendChild(btn);
+        });
+    }
+
+    function resetState() {
+        nextButton.style.display = "none";
+        while (answerButtons.firstChild) {
+            answerButtons.removeChild(answerButtons.firstChild);
+        }
+    }
+
+    function selectAnswer(button, explanation) {
+        if (answered) return;
+        answered = true;
+
+        const correct = button.dataset.correct === "true";
+
+        Array.from(answerButtons.children).forEach(b => {
+            if (b.dataset.correct === "true") b.classList.add("correct");
+            else b.classList.add("wrong");
+            b.disabled = true;
+        });
+
+        if (correct) score++;
+
+        const expl = document.createElement("p");
+        expl.classList.add("explanation");
+        expl.innerText = "Explicação: " + explanation;
+        answerButtons.appendChild(expl);
+
+        nextButton.style.display = "inline-block";
+    }
+
+    nextButton.addEventListener("click", () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) showQuestion();
+        else showScore();
+    });
+
+    function showScore() {
+        resetState();
+        questionElement.innerText =
+            `Você acertou ${score} de ${questions.length} perguntas! 💧`;
+        scoreText.innerText = 
+            "Parabéns! Continue aprendendo sobre o planeta 🌍";
+
+        nextButton.innerText = "Reiniciar";
+        nextButton.style.display = "inline-block";
+        nextButton.onclick = () => {
+            coverPage.style.display = "flex";
+            quizContainer.style.display = "none";
+            startQuiz();
+        };
+    }
+</script>
+
+<!-- 🎵 MÚSICA DE FUNDO -->
+<audio id="bgm" src="musica.mp3" autoplay loop></audio>
+
+</body>
+</html>
+
+
